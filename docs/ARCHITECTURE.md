@@ -2,7 +2,7 @@
 
 Status: accepted direction, 2026-12-04. Work is tracked in the milestones `v0.3 Replication` and `v0.4 Platform`.
 
-Vox Silici answers one question with several language models: how will each group in a population react to something? It reports where the models agree and where they split, and how close they were to real outcomes. This document says how the engine is built so that other people can run it, call it from other software and build on it.
+Vox Silici gives one question to several language models, measures where they disagree, and checks the answers against real outcomes. Its first uses are opinion (how each group in a population would react), feed and rate studies. This document says how the engine is built so that other people can run it, call it from other software and build on it.
 
 ## Principles
 
