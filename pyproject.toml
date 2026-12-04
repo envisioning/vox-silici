@@ -9,11 +9,11 @@ description = "Local multi-model population opinion simulation, cross-model conv
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Michell Zappa" }]
+authors = [{ name = "Envisioning" }]
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/michellzappa/vox-silici"
+Homepage = "https://github.com/envisioning/vox-silici"
 
 [project.scripts]
 vox = "voxsilici.cli:main"

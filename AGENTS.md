@@ -17,6 +17,7 @@ Public repository (MIT). It holds logic and example inputs only.
 - `voxsilici/examples/`: bundled studies and populations (inputs only)
 - `voxsilici/assets/`: bundled report assets; `<workspace>/assets/` overrides them
 - `tests/`: unittest suite, mock models only
+- `docs/ARCHITECTURE.md`: the direction (operations registry, formats, providers, workflows, exporters, ledger). Read it before adding a surface or a format.
 
 ## Commands
 
