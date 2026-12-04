@@ -10,7 +10,7 @@ Three kinds of study:
 - **Feed**: social post variants x audience segments x models. A filter for hooks that nobody understands, not a virality forecast.
 - **Rate**: items x axes x models. Each model scores each item 0 to 10 with a reason.
 
-Read [`METHODOLOGY.md`](METHODOLOGY.md) for the statistical design, the closed-book rules, the convergence math and the calibration roadmap.
+Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the engine is built and where it is going, and [`METHODOLOGY.md`](METHODOLOGY.md) for the statistical design, the closed-book rules, the convergence math and the calibration roadmap.
 
 > **This repository holds the logic, not results.** It ships the code and example inputs (studies and populations). Your studies, populations and every run stay in your own workspace folder, outside the repository. Simulated opinion is not survey data: use it to test wording and to find where to survey, never as a replacement for a survey.
 
@@ -19,11 +19,11 @@ Read [`METHODOLOGY.md`](METHODOLOGY.md) for the statistical design, the closed-b
 Python 3.11 or later. No other packages.
 
 ```bash
-pipx install git+https://github.com/michellzappa/vox-silici
+pipx install git+https://github.com/envisioning/vox-silici
 vox doctor
 ```
 
-Or run from a checkout: `git clone https://github.com/michellzappa/vox-silici && cd vox-silici && ./vox doctor`.
+Or run from a checkout: `git clone https://github.com/envisioning/vox-silici && cd vox-silici && ./vox doctor`.
 
 ## Workspace
 
