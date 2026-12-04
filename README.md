@@ -1,14 +1,16 @@
 # Vox Silici
 
-Vox Silici asks several language models how segments of a population would answer a survey question. It then measures where the models agree, where they split, and how close the ensemble gets to real survey results.
+Put one question to several AI models and see where they disagree. Then check how often they were right.
 
-It runs on your own machine and on the model subscriptions you already pay for. Each model runs through its own command-line tool (Claude Code, Codex, Antigravity, Gemini CLI, `llm`) or through an Anthropic-compatible API (MiniMax M4, Anthropic). No cloud service, no database, no Python dependencies.
+Vox Silici gives the same question to a panel of language models from different labs. Each model answers on its own, with web search off. The tool reports the ensemble answer next to the spread between the models, so you can tell an answer they agree on from one that splits them. When a real outcome arrives, such as a survey result or post metrics, Vox Silici scores each model and the ensemble against it. Over time this builds a record of when the method can be trusted and when it cannot.
 
-Three kinds of study:
+It runs on your own machine and on the model subscriptions you already pay for. Each model runs through its own command-line tool (Claude Code, Codex, Antigravity, Gemini CLI, `llm`) or through an Anthropic-compatible API (MiniMax M4, Anthropic). It needs no cloud service, no database and no Python packages.
 
-- **Opinion** (default): a question x population segments x framings x models. The output is a weighted support distribution per segment, cross-model convergence, fault lines and frame overlap.
-- **Feed**: social post variants x audience segments x models. A filter for hooks that nobody understands, not a virality forecast.
-- **Rate**: items x axes x models. Each model scores each item 0 to 10 with a reason.
+What you can ask it today:
+
+- **Opinion** (default): how would each segment of a population answer a survey question? A question x population segments x framings x models. The output is a weighted support distribution per segment, cross-model convergence, fault lines and frame overlap.
+- **Feed**: which version of a social post will people understand and stop for? Post variants x audience segments x models. A filter for hooks that nobody understands, not a virality forecast.
+- **Rate**: where does each item sit on a set of axes? Items x axes x models. Each model scores each item 0 to 10 with a reason.
 
 Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for how the engine is built and where it is going, and [`METHODOLOGY.md`](METHODOLOGY.md) for the statistical design, the closed-book rules, the convergence math and the calibration roadmap.
 
