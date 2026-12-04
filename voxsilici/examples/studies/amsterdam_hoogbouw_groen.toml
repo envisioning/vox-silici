@@ -1,0 +1,14 @@
+id = "amsterdam_hoogbouw_groen"
+title = "Flink hogere woningbouw en optoppen ten koste van 15% lokaal wijk-groen"
+domain = "urban_housing_planning"
+language = "nl"
+question = "Moet Amsterdam rond OV-knooppunten en via het optoppen van bestaande woonblokken flink hoger bouwen (8 tot 12 verdiepingen) én toestaan dat hiervoor tot 15% van bestaand wijk-groen of sportvelden wordt bebouwd om de woningnood voor jongeren en starters sneller op te lossen?"
+context = "Binnen de bestaande stadsgrenzen botst het toevoegen van tienduizenden betaalbare woningen steeds vaker direct met het behoud van parken, lichtinval, sportvelden en het historische of dorpse straatbeeld."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""

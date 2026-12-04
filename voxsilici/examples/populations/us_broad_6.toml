@@ -1,0 +1,46 @@
+id = "us_broad_6"
+name = "US Broad Public (6 Stratified Segments)"
+geography = "United States"
+description = "Six socio-economic and geographic segments weighted to approximate broad US adult composition."
+
+[[subgroups]]
+id = "urban_young_professionals"
+label = "Urban Young Professionals"
+weight = 0.18
+tags = ["urban", "young_professional", "remote_capable", "college"]
+profile = "Ages 24-39 in major metros, college-educated, knowledge/service economy, renters or recent buyers facing high housing costs, digitally native news consumption."
+
+[[subgroups]]
+id = "suburban_families"
+label = "Suburban Working Families"
+weight = 0.24
+tags = ["suburban", "independent", "swing", "mixed"]
+profile = "Ages 32-54 in metro suburbs, dual-income households balancing childcare, mortgages, commuting, and school quality; pragmatic, mixed partisan identity."
+
+[[subgroups]]
+id = "service_hourly_workers"
+label = "Hourly & Frontline Workers"
+weight = 0.20
+tags = ["labor", "service", "in_person", "cost_sensitive"]
+profile = "Ages 20-55 in retail, healthcare support, logistics, hospitality, and trades; non-remote jobs, acutely sensitive to inflation, scheduling predictability, and wage growth."
+
+[[subgroups]]
+id = "small_business_owners"
+label = "Small Business Owners & Managers"
+weight = 0.10
+tags = ["business_owner", "executive", "tax_sensitive"]
+profile = "Ages 35-65 running or managing small/mid-sized firms (<250 staff); focused on payroll costs, hiring difficulty, compliance overhead, and local customer demand."
+
+[[subgroups]]
+id = "rural_heartland"
+label = "Rural & Small-Town Adults"
+weight = 0.14
+tags = ["rural", "traditional", "in_person"]
+profile = "Adults outside metro cores across agriculture, manufacturing, trades, and local services; strong emphasis on community self-reliance, energy/transport costs, and skepticism of distant federal mandates."
+
+[[subgroups]]
+id = "retirees_seniors"
+label = "Retirees & Older Adults (65+)"
+weight = 0.14
+tags = ["retiree", "fixed_income", "traditional"]
+profile = "Ages 65+ on fixed retirement income, Social Security, and savings; high civic turnout, sensitive to healthcare costs, institutional stability, and neighborhood continuity."

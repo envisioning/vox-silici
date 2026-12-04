@@ -1,0 +1,67 @@
+id = "remote_work_benchmark"
+title = "Right-to-Request Hybrid/Remote Work (Calibration Fixture)"
+domain = "workplace_policy"
+question = "Should employees whose jobs can reasonably be performed remotely have a legal right to request hybrid or remote work without retaliation?"
+context = "Employers could still decline requests for documented operational reasons, similar to flexible-work request frameworks in the UK and parts of the EU."
+population = "us_broad_6"
+models = ["mock:gemini", "mock:claude", "mock:gpt"]
+
+[[framings]]
+id = "neutral"
+label = "Neutral Baseline"
+text = ""
+
+[actuals]
+source = "Illustrative calibration fixture (replace with Pew/YouGov/ESS crosstabs)"
+field_dates = "2026-Q3"
+sample_size = 1500
+notes = "Baseline fixture demonstrating end-to-end calibration metrics and dataset export."
+
+[actuals.overall]
+strongly_oppose = 10
+oppose = 18
+neutral = 19
+support = 31
+strongly_support = 22
+
+[actuals.subgroups.urban_young_professionals]
+strongly_oppose = 4
+oppose = 8
+neutral = 12
+support = 36
+strongly_support = 40
+
+[actuals.subgroups.suburban_families]
+strongly_oppose = 8
+oppose = 15
+neutral = 18
+support = 34
+strongly_support = 25
+
+[actuals.subgroups.service_hourly_workers]
+strongly_oppose = 11
+oppose = 19
+neutral = 26
+support = 27
+strongly_support = 17
+
+[actuals.subgroups.small_business_owners]
+strongly_oppose = 26
+oppose = 31
+neutral = 17
+support = 18
+strongly_support = 8
+
+[actuals.subgroups.rural_heartland]
+strongly_oppose = 15
+oppose = 24
+neutral = 23
+support = 24
+strongly_support = 14
+
+[actuals.subgroups.retirees_seniors]
+strongly_oppose = 12
+oppose = 22
+neutral = 24
+support = 27
+strongly_support = 15

@@ -1,0 +1,39 @@
+id = "global_tech_5"
+name = "Tech & Policy Ecosystem (5 Segments)"
+geography = "Global (US/EU-weighted)"
+description = "Key stakeholder segments shaping and reacting to technology regulation and AI adoption."
+
+[[subgroups]]
+id = "founders_investors"
+label = "Startup Founders & VCs"
+weight = 0.15
+tags = ["business_owner", "investor", "executive"]
+profile = "Early- and growth-stage founders and venture investors prioritizing velocity, capital efficiency, open experimentation, and global competitiveness."
+
+[[subgroups]]
+id = "software_engineers"
+label = "Practitioner Engineers & Builders"
+weight = 0.25
+tags = ["young_professional", "remote_capable", "independent"]
+profile = "Day-to-day developers, ML engineers, and product builders using frontier AI tools daily; pragmatic about real capabilities, skeptical of both hype and clumsy regulation."
+
+[[subgroups]]
+id = "enterprise_buyers"
+label = "Enterprise CIOs & Risk Officers"
+weight = 0.20
+tags = ["executive", "mixed", "suburban"]
+profile = "Technology and compliance leaders inside Fortune 1000 / regulated industries balancing ROI pressure with liability, data governance, and vendor lock-in."
+
+[[subgroups]]
+id = "policy_civil_society"
+label = "Regulators & Civil Society Researchers"
+weight = 0.15
+tags = ["public_sector", "progressive", "urban"]
+profile = "Policy analysts, legal scholars, and consumer/safety advocates focused on accountability, systemic risk, labor impacts, and verifiable safeguards."
+
+[[subgroups]]
+id = "everyday_knowledge_workers"
+label = "Non-Tech Knowledge Workers"
+weight = 0.25
+tags = ["labor", "swing", "remote_capable"]
+profile = "Marketers, educators, analysts, creatives, and administrators experiencing AI mainly as workplace tooling and potential career disruption."

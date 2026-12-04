@@ -1,0 +1,14 @@
+id = "amsterdam_zero_emission_2030"
+title = "Gemeente Amsterdam — Uitfasering Particuliere Benzine- en Dieselauto's binnen de Ring A10 (2030)"
+domain = "urban_climate_mobility"
+language = "nl"
+question = "Moet de gemeente Amsterdam vasthouden aan het doel om vanaf 2030 alle particuliere benzine- en dieselauto's binnen de Ring A10 te weren voor schonere lucht, ondersteund door sloopregelingen en uitbreiding van laadpalen?"
+context = "Voor bestelbusjes, taxi's en bussen gelden al uitstootvrije zones; het doortrekken naar particuliere personenauto's raakt direct autogebruikende huishoudens en eigenaren van oudere tweedehands auto's."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""

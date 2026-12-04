@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+# Results never go in this repo: keep your workspace (studies, populations, runs) elsewhere.
+runs/

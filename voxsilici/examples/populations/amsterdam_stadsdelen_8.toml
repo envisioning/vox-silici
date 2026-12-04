@@ -1,0 +1,62 @@
+id = "amsterdam_stadsdelen_8"
+name = "Gemeente Amsterdam — 8 Stadsdelen (O&S Weighted)"
+geography = "Amsterdam, Netherlands"
+population_size = 934374
+size_label = "~934k inwoners (O&S 2025)"
+description = "All 8 official administrative districts (stadsdelen/stadsgebied) of Gemeente Amsterdam (~934,000 residents), weighted by O&S (Onderzoek en Statistiek) population shares."
+
+[[subgroups]]
+id = "centrum"
+label = "Stadsdeel Centrum"
+weight = 0.097
+tags = ["inner_ring", "high_tourism", "car_light", "historic", "higher_income"]
+profile = "Historic canal belt, Jordaan, Oostelijke Eilanden (~91k residents). Dense, highly walkable/cyclable, lowest car ownership in Amsterdam, acute day-to-day exposure to mass tourism, nightlife noise, delivery vans, and short-term rental pressure."
+
+[[subgroups]]
+id = "west"
+label = "Stadsdeel West"
+weight = 0.162
+tags = ["inner_ring", "dense_urban", "car_light", "young_professional", "families"]
+profile = "Oud-West, Westerpark, De Baarsjes, Bos en Lommer (~151k residents). Very dense pre-war neighborhoods, heavy cycling culture, mix of young professionals, families, and long-term social-housing tenants; tight street space and high parking pressure."
+
+[[subgroups]]
+id = "zuid"
+label = "Stadsdeel Zuid"
+weight = 0.158
+tags = ["inner_ring", "higher_income", "mixed_mobility", "older_and_families"]
+profile = "De Pijp, Oud-Zuid, Rivierenbuurt, Buitenveldert, Zuidas (~147k residents). Above-average income and homeownership alongside De Pijp renters; higher private car ownership in Oud-Zuid/Buitenveldert than West/Centrum, strong focus on street livability and property/parking rights."
+
+[[subgroups]]
+id = "oost"
+label = "Stadsdeel Oost"
+weight = 0.158
+tags = ["inner_ring", "growing_urban", "car_light", "families", "mixed_income"]
+profile = "Indische Buurt, Oud-Oost, Watergraafsmeer, Oostelijk Havengebied, IJburg (~147k residents). Fast-growing mix of progressive inner-ring cyclists, Watergraafsmeer families, and newer outer-island IJburg commuters with higher car/transit reliance."
+
+[[subgroups]]
+id = "noord"
+label = "Stadsdeel Noord"
+weight = 0.118
+tags = ["across_ij", "rapid_gentrification", "mixed_mobility", "working_and_creative"]
+profile = "North of the IJ (~110k residents). Distinct blend of historic working-class garden villages (Tuindorpen) with higher car reliance and fast-growing waterfront creative/young-professional developments (NDSM, Overhoeks) reliant on ferries and Noord/Zuidlijn."
+
+[[subgroups]]
+id = "nieuw_west"
+label = "Stadsdeel Nieuw-West"
+weight = 0.180
+tags = ["outer_ring", "car_dependent", "families", "diverse_working", "cost_sensitive"]
+profile = "Slotervaart, Osdorp, Geuzenveld-Slotermeer, De Aker (~168k residents). Largest district by population, post-war garden cities, high share of multicultural working families and social housing, significantly higher car reliance for regional commuting and trades, sensitive to parking/living costs."
+
+[[subgroups]]
+id = "zuidoost"
+label = "Stadsdeel Zuidoost"
+weight = 0.100
+tags = ["outer_ring", "car_dependent", "diverse_working", "social_housing", "institutional_skepticism"]
+profile = "Bijlmermeer, Gaasperdam, Venserpolder, Driemond (~93k residents). High share of social housing and working-class multicultural households, strong community identity, relatively high car and metro dependence, and historical sensitivity to feeling overlooked by Stopera (City Hall) policies."
+
+[[subgroups]]
+id = "weesp"
+label = "Stadsgebied Weesp"
+weight = 0.027
+tags = ["outer_ring", "suburban_town", "car_dependent", "homeowners", "traditional"]
+profile = "Historic town merged into Gemeente Amsterdam in 2022 (~25k residents). Suburban/small-town character, higher homeownership and family car use, commuting to both Amsterdam and Gooi/Almere, wary of big-city Amsterdam rules imposed on local daily life."

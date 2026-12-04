@@ -1,0 +1,40 @@
+id = "x_ai_builders"
+name = "AI-native operators on X / Bluesky (5 segments)"
+geography = "Global, English-language (US/EU-weighted)"
+description = "The X and Bluesky feed around builders who use Claude or other models every day: founders, indie makers, tech leads, fractional execs and agency owners, plus general tech-twitter scrollers who see the post through replies, quotes and the For You feed. Profiles describe feed behavior, not opinions."
+size_label = "Feed audience (relative weights only)"
+
+[[subgroups]]
+id = "ai_native_founders"
+label = "AI-native founders"
+weight = 0.22
+tags = ["ai_native", "operator", "founder", "high_intent"]
+profile = "Seed to Series A founders who run part of their company through Claude, Cursor and agents. Stop for concrete workflows, screenshots of real tools, and claims they can check in 10 seconds. Scroll past vague 'AI productivity' promises, launch-thread templates and anything with a waitlist. Save posts that show a setup they can copy; reply with sharp questions or 'how does it handle X'."
+
+[[subgroups]]
+id = "indie_makers"
+label = "Indie makers and solo builders"
+weight = 0.20
+tags = ["ai_native", "builder", "indie", "build_in_public"]
+profile = "Solo developers and small-app makers in the build-in-public scene. Stop for native-app craft, small surprising details, revenue or usage numbers, and honest 'I built this because' stories. Support other makers with likes and replies, but recognise launch-day promo formats at once. Sensitive to polish: a raw screenshot works if the idea is clear in the first line."
+
+[[subgroups]]
+id = "tech_leads"
+label = "Tech leads and staff engineers"
+weight = 0.18
+tags = ["ai_native", "engineer", "skeptical"]
+profile = "Engineering leads who use coding agents daily and are tired of hype. Stop for specifics: what the agent did, what it got wrong, how a human stays in the loop. Scroll past anything that sounds like a productivity guru. Rarely like, sometimes quote-post to disagree. Save posts about agent workflows and review loops."
+
+[[subgroups]]
+id = "fractional_execs_agencies"
+label = "Fractional execs and agency owners"
+weight = 0.15
+tags = ["operator", "services", "time_poor"]
+profile = "Fractional COOs/CMOs and small-agency owners who juggle several clients and delegate to assistants and agents. Stop for 'this saves me N hours a week' and for tools that fit client work. Skim fast between calls, read the first line only. Save tool posts to try on the weekend; reply rarely unless asked a direct question."
+
+[[subgroups]]
+id = "tech_twitter_scrollers"
+label = "General tech-twitter scrollers"
+weight = 0.25
+tags = ["scroller", "casual", "tech_adjacent"]
+profile = "People who follow tech accounts but do not build with agents: PMs, designers, students, crypto and startup spectators. See the post via the For You feed or a quote. Stop for strong visuals, controversy and simple 'whoa' moments; scroll past jargon (agents, MCP, handoff) they do not know. Quick to label anything polished as an ad."

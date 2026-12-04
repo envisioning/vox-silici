@@ -1,0 +1,14 @@
+id = "amsterdam_ai_handhaving"
+title = "Slimme AI-camera's voor automatische handhaving op fietspaden en overlast"
+domain = "urban_tech_governance"
+language = "nl"
+question = "Moet de gemeente Amsterdam slimme AI-camera's en geluidssensoren inzetten op drukke fietspaden, kruispunten en uitgaansgebieden voor automatische handhaving van opgevoerde fatbikes, verkeersovertredingen en geluidsoverlast (zonder gezichtsherkenning, maar met automatische registratie en boetes)?"
+context = "De gemeente kampt met tekorten aan boa's en politiecapaciteit, terwijl Amsterdam tegelijk strenge digitale-rechtenprincipes (zoals TADA) hanteert rond transparantie, privacy en non-discriminatie bij algoritmes."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""

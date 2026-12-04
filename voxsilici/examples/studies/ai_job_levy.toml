@@ -1,0 +1,22 @@
+id = "ai_job_levy"
+title = "AI Automation Levy for Worker Retraining"
+domain = "ai_labor_policy"
+question = "Should governments levy a 5% payroll-equivalent tax on large enterprises that replace human roles with AI systems, dedicated to worker retraining and transition stipends?"
+context = "Applies only to enterprises with more than 500 employees; funds are administered through state/regional retraining grants and wage-insurance stipends."
+population = "us_broad_6"
+models = ["mock:gemini", "mock:claude", "mock:gpt"]
+
+[[framings]]
+id = "neutral"
+label = "Neutral Baseline"
+text = ""
+
+[[framings]]
+id = "economic_competitiveness"
+label = "Competitiveness Frame"
+text = "Critics warn this tax could slow productivity growth and push major employers to automate or relocate operations overseas."
+
+[[framings]]
+id = "worker_fairness"
+label = "Worker Fairness Frame"
+text = "Supporters argue companies profiting from automation should share the cost of helping displaced workers transition into new careers."

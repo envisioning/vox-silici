@@ -1,0 +1,12 @@
+id = "social_media_under_16_ban"
+title = "Under-16 Social Media Ban with Mandatory Age Verification"
+domain = "tech_child_safety"
+question = "Should governments prohibit children under age 16 from holding accounts on major social media platforms, enforced through mandatory age verification?"
+context = "Modeled on Australia's under-16 social media law and similar US/EU proposals: platforms face fines for non-compliance, while adult users may need to pass periodic privacy-preserving age checks."
+population = "us_broad_6"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral"
+label = "Neutral Baseline"
+text = ""

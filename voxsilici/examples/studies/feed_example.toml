@@ -1,0 +1,29 @@
+kind = "feed"
+id = "feed_example"
+title = "Launch post for an open-source research CLI: three hooks"
+network = "x"
+format = "x-text-plus-screenshot"
+population = "x_ai_builders"
+models = ["claude", "codex", "agy"]
+context = "Vox Silici is an open-source command-line tool. It asks several AI models, through the subscriptions the user already pays for, how population segments would answer a survey question, and shows where the models agree and disagree. The viewer does not know the tool."
+
+[[variants]]
+id = "disagree"
+label = "Where the models disagree"
+text = "I asked Claude, GPT and Gemini how 8 districts of my city would vote on a car ban. They agree on 7. The one they split on is the district I would survey first."
+media = "terminal screenshot of a district table with one row highlighted"
+
+[[variants]]
+id = "subscriptions"
+label = "Uses the plans you pay for"
+text = "Your Claude, ChatGPT and Gemini plans can run a 150-call survey simulation tonight. No API keys, no cloud. One command."
+media = "terminal screenshot of `vox run` progress lines"
+
+[[variants]]
+id = "plain_pitch"
+label = "Plain description"
+text = "Vox Silici is an open-source CLI that simulates survey answers across population segments with several language models and measures their agreement."
+media = "clean screenshot of the HTML report"
+
+# After posting, add the real numbers in a separate file and run:
+#   vox calibrate <run_id> --actuals actuals.toml

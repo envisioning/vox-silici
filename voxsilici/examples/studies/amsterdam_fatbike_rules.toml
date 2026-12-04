@@ -1,0 +1,14 @@
+id = "amsterdam_fatbike_rules"
+title = "Gemeente Amsterdam — Helmplicht, Minimumleeftijd 16+ en Snelheidscontroles voor Fatbikes"
+domain = "urban_mobility_municipality"
+language = "nl"
+question = "Moet Amsterdam een helmplicht, een minimumleeftijd van 16 jaar en strengere controles op opgevoerde fatbikes (en mogelijk fietspadbeperkingen) invoeren voor fatbikes en snelle e-bikes?"
+context = "Na de invoering van de helmplicht voor snorfietsen nam het aantal fatbikes op Amsterdamse fietspaden sterk toe, met groeiende discussie over verkeersveiligheid, jongerenmobiliteit en handhavingscapaciteit."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""

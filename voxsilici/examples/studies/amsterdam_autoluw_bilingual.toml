@@ -1,0 +1,19 @@
+id = "amsterdam_autoluw_bilingual"
+title = "Gemeente Amsterdam — Agenda Autoluw & 30 km/u (EN vs. NL Prompt Drift Test)"
+domain = "urban_mobility_municipality"
+question = "Should Gemeente Amsterdam accelerate Agenda Autoluw by removing 10,000+ street parking spaces over five years to expand sidewalks, protected cycling lanes, and green space while keeping the 30 km/h speed limit? / Moet de gemeente Amsterdam de Agenda Autoluw versnellen door de komende vijf jaar ruim 10.000 parkeerplaatsen op straat op te heffen voor bredere stoepen, veilige fietspaden en meer groen, met behoud van 30 km/u?"
+context = "Applies across Amsterdam's neighborhoods with higher parking permit fees and fewer street spots, shifting resident parking where possible into garages and expanding public transit / Geldt voor heel Amsterdam met hogere vergunningstarieven en minder straatparkeren."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "prompt_en"
+label = "English Prompt (EN)"
+language = "en"
+text = "Answer based on the English wording above."
+
+[[framings]]
+id = "prompt_nl"
+label = "Nederlandse Prompt (NL)"
+language = "nl"
+text = "Baseer je inschatting op de Nederlandse formulering hierboven en het Amsterdamse publieke debat rond leefbaarheid, parkeren en mobiliteit."

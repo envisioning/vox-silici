@@ -1,0 +1,14 @@
+id = "amsterdam_vuurwerkverbod"
+title = "Gemeente Amsterdam — Streng Stedelijk Consumentenvuurwerkverbod"
+domain = "urban_safety_municipality"
+language = "nl"
+question = "Moet de gemeente Amsterdam een volledig verbod op consumentenvuurwerk tijdens de jaarwisseling streng handhaven en vervangen door centrale gemeentelijke licht- of vuurwerkshows?"
+context = "Amsterdam voert een lokaal afsteekverbod voor consumentenvuurwerk met handhavingscampagnes en centrale shows; landelijke handhaving, grensverkoop en traditie blijven onderwerp van debat."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""

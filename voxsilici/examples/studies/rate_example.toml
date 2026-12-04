@@ -1,0 +1,40 @@
+kind = "rate"
+id = "rate_example"
+title = "Programming languages: approachable x fast"
+subject = "programming language"
+models = ["claude", "codex", "agy:gemini-4-neon-medium"]
+plot = ["approachable", "fast"]
+context = "The panel places programming languages on two independent axes for a teaching guide. Score the language as it is commonly used today."
+
+[[axes]]
+id = "approachable"
+label = "Approachable"
+low = "Hard for a beginner: much ceremony, manual memory management, cryptic errors"
+high = "A beginner writes a useful program on day one: little ceremony, clear errors, good learning material"
+rubric = "One point each, roughly: runs a script with no build step; readable syntax; helpful error messages; a REPL; large beginner material; forgiving types; batteries-included standard library; easy install; few footguns; welcoming community."
+
+[[axes]]
+id = "fast"
+label = "Fast"
+low = "Interpreted and slow for compute-heavy work without native extensions"
+high = "Compiled to native code with performance close to C for typical workloads"
+rubric = "Score typical runtime speed of idiomatic code on compute-heavy tasks, not startup time or developer speed."
+
+[[items]]
+id = "python"
+name = "Python"
+[[items]]
+id = "rust"
+name = "Rust"
+[[items]]
+id = "go"
+name = "Go"
+[[items]]
+id = "javascript"
+name = "JavaScript (Node.js)"
+[[items]]
+id = "c"
+name = "C"
+[[items]]
+id = "ruby"
+name = "Ruby"

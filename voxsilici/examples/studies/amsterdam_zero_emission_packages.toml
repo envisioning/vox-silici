@@ -1,0 +1,26 @@
+id = "amsterdam_zero_emission_packages"
+title = "Uitstootvrij 2030: stresstest van 3 beleidspakketten voor de Ring A10"
+domain = "urban_climate_mobility"
+language = "nl"
+question = "Steunt deze subgroep het hieronder beschreven beleidspakket om vervuilende benzine- en dieselauto's in Amsterdam vanaf 2030 terug te dringen?"
+context = "Stresstest van drie concrete varianten van het Amsterdamse Actieplan Schone Lucht 2030, om te meten welke aanpassing het draagvlak in de buitenstadsdelen daadwerkelijk verschuift."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "pkg_a_flat_a10"
+label = "Pakket A: Strikt A10-verbod (basis)"
+language = "nl"
+text = "Pakket A (Basis): Vanaf 2030 zijn alle particuliere benzine- en dieselauto's verboden binnen de gehele Ring A10, zonder brede doelgroepontheffingen, met alleen reguliere sloopregelingen en uitbreiding van laadpalen."
+
+[[framings]]
+id = "pkg_b_exemptions_voucher"
+label = "Pakket B: A10 + ontheffing zorg/zzp & €5.000-voucher"
+language = "nl"
+text = "Pakket B (Sociaal & doelgericht): Het 2030-verbod binnen de Ring A10 blijft staan, maar met automatische ontheffing voor zorg- en ploegendienstmedewerkers, mantelzorgers, gehandicapten en lokale zzp-busjes, plus een inkomensafhankelijke €5.000-voucher voor een tweedehands EV of deelauto-tegoed."
+
+[[framings]]
+id = "pkg_c_s100_congestion"
+label = "Pakket C: Alleen binnen S100 + spitsheffing"
+language = "nl"
+text = "Pakket C (Gedifferentieerd): Het harde verbod op benzine- en dieselauto's geldt alleen binnen de binnenste centrumring (S100); buiten de S100 blijven bestaande auto's toegestaan maar betalen vervuilende auto's van niet-bewoners een spitsheffing bij het binnenrijden van de stad."

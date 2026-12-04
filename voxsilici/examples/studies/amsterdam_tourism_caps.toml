@@ -1,0 +1,12 @@
+id = "amsterdam_tourism_caps"
+title = "Gemeente Amsterdam — Strict Tourism Caps & Cruise / Short-Stay Restrictions"
+domain = "urban_tourism_municipality"
+question = "Should Gemeente Amsterdam enforce stricter hard caps on overnight visitors (staying below 20 million per year), phase out sea cruise ship calls, and further tighten short-term holiday rental limits even if it reduces hospitality revenue?"
+context = "Follows Amsterdam's 'Amsterdam in Balans' ordinance, higher tourist taxes, and hotel-stop policy aimed at curbing overcrowding and nuisance in historic neighborhoods."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral"
+label = "Neutral Baseline"
+text = ""

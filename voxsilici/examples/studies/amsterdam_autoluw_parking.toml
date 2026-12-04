@@ -1,0 +1,22 @@
+id = "amsterdam_autoluw_parking"
+title = "Gemeente Amsterdam — Agenda Autoluw (Converting Street Parking to Cycling & Green Space)"
+domain = "urban_mobility_municipality"
+question = "Should Gemeente Amsterdam accelerate its Agenda Autoluw policy by removing 10,000+ street parking spaces over the next five years to expand sidewalks, protected cycling lanes, and neighborhood green space, paired with keeping the 30 km/h citywide speed limit?"
+context = "Applies across Amsterdam's neighborhoods with higher parking permit fees and fewer street spots, while shifting resident parking where possible into off-street garages and expanding public transit/shared mobility."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral"
+label = "Neutral Baseline"
+text = ""
+
+[[framings]]
+id = "livability_safety"
+label = "Livability & Road Safety Frame"
+text = "Proponents emphasize that parked cars occupy disproportionate public space, while 30 km/h and greener car-light streets measurably reduce serious traffic injuries, noise, and urban heat."
+
+[[framings]]
+id = "access_cost"
+label = "Accessibility & Cost-of-Living Frame"
+text = "Critics warn that cutting street parking and raising permit costs disproportionately hurts tradespeople, shift workers, caregivers, and outer-district families who cannot replace every trip by bike."

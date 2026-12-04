@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vox-silici"
+version = "0.2.0"
+description = "Local multi-model population opinion simulation, cross-model convergence and survey calibration, run on the model subscriptions you already have"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Michell Zappa" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/michellzappa/vox-silici"
+
+[project.scripts]
+vox = "voxsilici.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["voxsilici*"]
+
+[tool.setuptools.package-data]
+voxsilici = ["assets/*", "examples/studies/*", "examples/populations/*"]

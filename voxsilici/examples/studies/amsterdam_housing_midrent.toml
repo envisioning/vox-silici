@@ -1,0 +1,14 @@
+id = "amsterdam_housing_midrent"
+title = "Gemeente Amsterdam — Vasthouden aan de 40-40-20 Woningbouwregel"
+domain = "urban_housing_municipality"
+language = "nl"
+question = "Moet de gemeente Amsterdam vasthouden aan de strikte 40-40-20-norm bij nieuwbouw (40% sociale huur, 40% gereguleerde middenhuur, 20% vrije sector), ook als ontwikkelaars stellen dat dit het totale bouwtempo vertraagt?"
+context = "Betaalbaar wonen staat al jaren bovenaan de zorgen van Amsterdammers; het debat draait om het beschermen van toegankelijke huurwoningen voor lagere en middeninkomens versus het versnellen van het totale woningaanbod."
+population = "amsterdam_stadsdelen_8"
+models = ["codex", "claude", "agy:gemini-4-neon-medium"]
+
+[[framings]]
+id = "neutral_nl"
+label = "Neutrale Formulering (NL)"
+language = "nl"
+text = ""
