@@ -351,6 +351,10 @@ const I18N = {{
     net: "Net",
     headlineConvergence: "Headline Convergence",
     spread: "spread",
+    noise: "noise",
+    beyondNoise: "split beyond noise",
+    withinNoise: "within noise",
+    noiseFloor: "Noise floor: each model answered {{n}} times. Spread between its own answers",
     avgSubgroupConv: "Avg Subgroup Agreement",
     acrossSegments: "Across {{n}} population segments",
     divergenceAlerts: "Model Disagreement Alerts",
@@ -440,6 +444,10 @@ const I18N = {{
     net: "Netto",
     headlineConvergence: "Convergentie totaalbeeld",
     spread: "spreiding",
+    noise: "ruis",
+    beyondNoise: "verschil groter dan ruis",
+    withinNoise: "binnen ruis",
+    noiseFloor: "Ruisvloer: elk model antwoordde {{n}} keer. Spreiding tussen de eigen antwoorden",
     avgSubgroupConv: "Gem. subgroep-convergentie",
     acrossSegments: "Over {{n}} bevolkingssegmenten",
     divergenceAlerts: "Model-discrepantie alerts",
@@ -713,6 +721,7 @@ function render() {{
       <td class="col-conv">
         <span class="badge ${{esc(s.convergence.tier)}}">${{esc(tiers[s.convergence.tier] || s.convergence.tier)}}</span>
         <div class="stat-sub num">${{fmtPct(s.convergence.score)}} (Δ ${{s.convergence.score_spread.toFixed(2)}})</div>
+        ${{s.convergence.noise_floor ? `<div class="stat-sub num">${{esc(t('noise'))}} Δ ${{s.convergence.noise_floor.score_spread.toFixed(2)}} · ${{esc(t(s.convergence.noise_floor.split_status === 'beyond_noise' ? 'beyondNoise' : 'withinNoise'))}}</div>` : ''}}
       </td>
     </tr>`;
   }}).join("");
@@ -881,6 +890,7 @@ function render() {{
       </div>
     </header>
     ${{framingTabs}}
+    ${{hl.noise_floor ? `<p class="stat-sub">${{esc(t('noiseFloor').replace('{{n}}', DATA.repeats || ''))}}: ${{Object.entries(hl.noise_floor.by_model).map(([m, v]) => `${{esc(m)}} Δ ${{v.score_spread.toFixed(2)}}`).join(' · ')}}.</p>` : ''}}
     <div class="grid-4">
       <div class="card kpi-card">
         <div class="kpi-label">${{esc(t('ensembleStance'))}}</div>
@@ -890,7 +900,7 @@ function render() {{
       <div class="card kpi-card">
         <div class="kpi-label">${{esc(t('headlineConvergence'))}}</div>
         <div class="stat-val num">${{fmtPct(hl.convergence_score)}}</div>
-        <div class="stat-sub"><span class="badge ${{esc(hl.agreement_tier)}}">${{esc(tiers[hl.agreement_tier] || hl.agreement_tier)}}</span> · ${{esc(t('spread'))}} Δ ${{hl.score_spread.toFixed(2)}}</div>
+        <div class="stat-sub"><span class="badge ${{esc(hl.agreement_tier)}}">${{esc(tiers[hl.agreement_tier] || hl.agreement_tier)}}</span> · ${{esc(t('spread'))}} Δ ${{hl.score_spread.toFixed(2)}}${{hl.noise_floor ? ` · ${{esc(t('noise'))}} Δ ${{hl.noise_floor.score_spread.toFixed(2)}}` : ''}}</div>
       </div>
       <div class="card kpi-card">
         <div class="kpi-label">${{esc(t('avgSubgroupConv'))}}</div>
@@ -1088,10 +1098,16 @@ def generate_feed_html_report(analysis: dict[str, Any]) -> str:
             else ""
         )
         composite = _fmt(v["ensemble"]["composite"], 2) if v["ensemble"] else "—"
+        nf = v["convergence"].get("noise_floor")
+        noise_html = (
+            f' · noise {_fmt(nf["max_metric_spread_pp"])} pp ('
+            + ("split beyond noise" if nf["split_status"] == "beyond_noise" else "within noise") + ")"
+            if nf else ""
+        )
         variant_cards.append(
             f"""<div class="card section">
   <h2>{_esc(var["label"])} <span class="stat-sub">({_esc(var["id"])}) · composite {composite} ·
-  <span class="badge {_esc(v["convergence"]["tier"])}">{_esc(v["convergence"]["tier"])}</span></span></h2>
+  <span class="badge {_esc(v["convergence"]["tier"])}">{_esc(v["convergence"]["tier"])}</span>{_esc(noise_html)}</span></h2>
   {flag_html}{post_html}{media_html}{low_subs}
   <div class="metric-grid" style="margin-top:12px">{"".join(metric_blocks)}</div>
   <div class="inspector-grid">

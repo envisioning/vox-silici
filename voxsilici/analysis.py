@@ -150,6 +150,117 @@ def classify_fault_line(
     return "consensus_neutral"
 
 
+# ---------------------------------------------------------------------------
+# Repeated calls per cell and the within-model noise floor
+# ---------------------------------------------------------------------------
+
+# A split between models counts as beyond noise when the cross-model score spread is larger than
+# this many times the average spread between repeats of one model (the noise floor).
+NOISE_SPLIT_FACTOR = 2.0
+
+
+def _group_by_model(records: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Records per model label, in record order (one record per repeat)."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for rec in records:
+        out.setdefault(rec["model_label"], []).append(rec)
+    for recs in out.values():
+        recs.sort(key=lambda r: r.get("repeat", 1))
+    return out
+
+
+def _opinion_model_cell(recs: list[dict[str, Any]]) -> dict[str, Any]:
+    """One model's answer for one segment. With repeats: the average of the repeats, plus their spread.
+
+    A single call gives exactly the cell of a run without repeats.
+    """
+    first = recs[0]["response"]
+    if len(recs) == 1:
+        return {
+            "distribution": first["distribution"],
+            "mean_score": first["mean_score"],
+            "net_support": first["net_support"],
+            "salience": first["salience"],
+            "primary_frames": first["primary_frames"],
+            "top_for": first["top_for"],
+            "top_against": first["top_against"],
+            "tipping_point": first["tipping_point"],
+            "uncertainty_note": first["uncertainty_note"],
+            "latency_ms": recs[0].get("latency_ms", 0),
+        }
+    resps = [r["response"] for r in recs]
+    dists = [r["distribution"] for r in resps]
+    scores = [r["mean_score"] for r in resps]
+    avg = average_distributions(dists)
+    frames: list[str] = []
+    for r in resps:
+        frames.extend(f for f in r["primary_frames"] if f not in frames)
+    return {
+        "distribution": avg,
+        "mean_score": distribution_mean_score(avg),
+        "net_support": distribution_net_support(avg),
+        "salience": round(sum(r["salience"] for r in resps) / len(resps), 3),
+        "primary_frames": frames,
+        "top_for": first["top_for"],
+        "top_against": first["top_against"],
+        "tipping_point": first["tipping_point"],
+        "uncertainty_note": first["uncertainty_note"],
+        "latency_ms": round(sum(r.get("latency_ms", 0) for r in recs) / len(recs)),
+        "repeats": len(recs),
+        "repeat_scores": [round(x, 4) for x in scores],
+        "within": {
+            "js_distance": jensen_shannon_distance(dists),
+            "score_spread": round(max(scores) - min(scores), 4),
+        },
+    }
+
+
+def split_status(cross_spread: float, noise_spread: float, model_count: int) -> str:
+    """Whether the spread between models is larger than the spread inside one model."""
+    if model_count <= 1:
+        return "single_model"
+    if cross_spread > NOISE_SPLIT_FACTOR * noise_spread:
+        return "beyond_noise"
+    return "within_noise"
+
+
+def noise_floor(within: list[dict[str, float]], cross_spread: float, model_count: int) -> dict[str, Any]:
+    """Average within-model spread over the models that repeated, compared with the cross-model spread."""
+    js = round(sum(w["js_distance"] for w in within) / len(within), 4)
+    spread = round(sum(w["score_spread"] for w in within) / len(within), 4)
+    return {
+        "js_distance": js,
+        "score_spread": spread,
+        "models_measured": len(within),
+        "signal_to_noise": round(cross_spread / spread, 2) if spread > 0 else None,
+        "split_status": split_status(cross_spread, spread, model_count),
+        "factor": NOISE_SPLIT_FACTOR,
+    }
+
+
+def _headline_noise(subgroups: list[dict[str, Any]], model_labels: list[str]) -> dict[str, Any] | None:
+    """Per model: the average spread between its repeats over all segments. None without repeats."""
+    by_model: dict[str, dict[str, float]] = {}
+    for mlabel in model_labels:
+        ws = [s["by_model"][mlabel]["within"] for s in subgroups if "within" in s["by_model"].get(mlabel, {})]
+        if ws:
+            by_model[mlabel] = {
+                "js_distance": round(sum(w["js_distance"] for w in ws) / len(ws), 4),
+                "score_spread": round(sum(w["score_spread"] for w in ws) / len(ws), 4),
+                "repeats": max(s["by_model"][mlabel]["repeats"] for s in subgroups if "repeats" in s["by_model"].get(mlabel, {})),
+            }
+    if not by_model:
+        return None
+    statuses = [s["convergence"]["noise_floor"]["split_status"] for s in subgroups if "noise_floor" in s["convergence"]]
+    return {
+        "by_model": by_model,
+        "js_distance": round(sum(v["js_distance"] for v in by_model.values()) / len(by_model), 4),
+        "score_spread": round(sum(v["score_spread"] for v in by_model.values()) / len(by_model), 4),
+        "splits_beyond_noise": statuses.count("beyond_noise"),
+        "factor": NOISE_SPLIT_FACTOR,
+    }
+
+
 def _analyze_framing(
     framing_meta: dict[str, Any],
     subgroups_meta: list[dict[str, Any]],
@@ -179,30 +290,20 @@ def _analyze_framing(
         valid_scores: list[float] = []
         valid_saliences: list[float] = []
         frame_counter: Counter[str] = Counter()
+        within: list[dict[str, float]] = []
 
-        for rec in sub_recs:
-            mlabel = rec["model_label"]
-            resp = rec["response"]
-            dist = resp["distribution"]
-            score = resp["mean_score"]
-            model_cells[mlabel] = {
-                "distribution": dist,
-                "mean_score": score,
-                "net_support": resp["net_support"],
-                "salience": resp["salience"],
-                "primary_frames": resp["primary_frames"],
-                "top_for": resp["top_for"],
-                "top_against": resp["top_against"],
-                "tipping_point": resp["tipping_point"],
-                "uncertainty_note": resp["uncertainty_note"],
-                "latency_ms": rec.get("latency_ms", 0),
-            }
+        for mlabel, recs in _group_by_model(sub_recs).items():
+            cell = _opinion_model_cell(recs)
+            model_cells[mlabel] = cell
+            dist = cell["distribution"]
             valid_dists.append(dist)
-            valid_scores.append(score)
-            valid_saliences.append(resp["salience"])
+            valid_scores.append(cell["mean_score"])
+            valid_saliences.append(cell["salience"])
             per_model_dists.setdefault(mlabel, []).append((dist, weight))
-            for f in set(resp["primary_frames"]):
+            for f in dict.fromkeys(cell["primary_frames"]):
                 frame_counter[f] += 1
+            if "within" in cell:
+                within.append(cell["within"])
 
         if valid_dists:
             ens_dist = average_distributions(valid_dists)
@@ -248,6 +349,17 @@ def _analyze_framing(
             if c == 1 and n_models_ok > 1
         ]
 
+        convergence_out = {
+            "score": convergence,
+            "js_distance": js_dist,
+            "score_spread": score_spread,
+            "score_std": score_std,
+            "tier": tier,
+            "fault_line": fault_line,
+        }
+        if within:
+            convergence_out["noise_floor"] = noise_floor(within, score_spread, len(valid_dists))
+
         subgroup_summaries.append(
             {
                 "subgroup_id": sid,
@@ -264,14 +376,7 @@ def _analyze_framing(
                     "internal_polarization": internal_pol,
                     "internal_std": internal_std,
                 },
-                "convergence": {
-                    "score": convergence,
-                    "js_distance": js_dist,
-                    "score_spread": score_spread,
-                    "score_std": score_std,
-                    "tier": tier,
-                    "fault_line": fault_line,
-                },
+                "convergence": convergence_out,
                 "frames": {
                     "shared": shared_frames,
                     "unique": unique_frames,
@@ -333,6 +438,9 @@ def _analyze_framing(
         if fl in fault_buckets:
             fault_buckets[fl].append(s["subgroup_id"])
 
+    headline_noise = _headline_noise(subgroup_summaries, model_labels)
+    headline_extra = {"noise_floor": headline_noise} if headline_noise else {}
+
     return {
         "framing": framing_meta,
         "headline": {
@@ -353,6 +461,7 @@ def _analyze_framing(
                 "ensemble": ens_sub_range,
                 "by_model": per_model_sub_range,
             },
+            **headline_extra,
         },
         "fault_lines": fault_buckets,
         "subgroups": subgroup_summaries,
@@ -400,6 +509,7 @@ def analyze_run(manifest: dict[str, Any], records: list[dict[str, Any]]) -> dict
             "size_label": population.get("size_label", ""),
         },
         "models": model_labels,
+        **_repeats_field(manifest),
         "execution": {
             "total_calls": len(records),
             "succeeded": ok_count,
@@ -497,25 +607,34 @@ def _analyze_feed_variant(
     best_lines: list[str] = []
     weakest_lines: list[str] = []
     takeaways: list[dict[str, str]] = []
+    feed_within: list[dict[str, float]] = []
 
     for sub in subgroups_meta:
         sid = sub["id"]
         weight = sub_weights[sid]
         cells: dict[str, Any] = {}
-        for rec in by_sub.get(sid, []):
-            resp = rec["response"]
-            mlabel = rec["model_label"]
-            metrics = {m: resp[m] for m in FEED_RATE_METRICS}
-            cells[mlabel] = {**metrics, **{k: resp[k] for k in (
+        for mlabel, recs in _group_by_model(by_sub.get(sid, [])).items():
+            resps = [r["response"] for r in recs]
+            metrics = {m: round(sum(r[m] for r in resps) / len(resps), 2) for m in FEED_RATE_METRICS}
+            if len(resps) == 1:
+                metrics = {m: resps[0][m] for m in FEED_RATE_METRICS}
+            cells[mlabel] = {**metrics, **{k: resps[0][k] for k in (
                 "one_line_takeaway", "confusions", "best_line", "weakest_line", "uncertainty_note"
-            )}, "latency_ms": rec.get("latency_ms", 0)}
+            )}, "latency_ms": round(sum(r.get("latency_ms", 0) for r in recs) / len(recs))}
+            if len(resps) > 1:
+                cells[mlabel]["repeats"] = len(resps)
+                cells[mlabel]["within_spread_pp"] = {
+                    m: round(max(r[m] for r in resps) - min(r[m] for r in resps), 2) for m in FEED_RATE_METRICS
+                }
+                feed_within.append(cells[mlabel]["within_spread_pp"])
             per_model_items.setdefault(mlabel, []).append((metrics, weight))
-            confusions.extend(resp["confusions"])
-            if resp["best_line"]:
-                best_lines.append(resp["best_line"])
-            if resp["weakest_line"]:
-                weakest_lines.append(resp["weakest_line"])
-            takeaways.append({"subgroup_id": sid, "model": mlabel, "text": resp["one_line_takeaway"]})
+            for resp in resps:
+                confusions.extend(resp["confusions"])
+                if resp["best_line"]:
+                    best_lines.append(resp["best_line"])
+                if resp["weakest_line"]:
+                    weakest_lines.append(resp["weakest_line"])
+                takeaways.append({"subgroup_id": sid, "model": mlabel, "text": resp["one_line_takeaway"]})
 
         ens = _weighted_metrics([({m: c[m] for m in FEED_RATE_METRICS}, 1.0) for c in cells.values()])
         if ens is not None:
@@ -550,6 +669,23 @@ def _analyze_feed_variant(
     max_spread = max(spreads[m] for m in FEED_RATE_METRICS)
     tier = classify_feed_agreement(max_spread, len(model_metric_sets)) if model_metric_sets else "no_data"
 
+    convergence_out: dict[str, Any] = {
+        "score": convergence_score,
+        "js_distance_by_metric": js_by_metric,
+        "spread_pp": spreads,
+        "max_metric_spread_pp": max_spread,
+        "tier": tier,
+    }
+    if feed_within:
+        noise_pp = {m: round(sum(w[m] for w in feed_within) / len(feed_within), 2) for m in FEED_RATE_METRICS}
+        max_noise = max(noise_pp.values())
+        convergence_out["noise_floor"] = {
+            "spread_pp": noise_pp,
+            "max_metric_spread_pp": max_noise,
+            "split_status": split_status(max_spread, max_noise, len(model_metric_sets)),
+            "factor": NOISE_SPLIT_FACTOR,
+        }
+
     nobody_gets_it = bool(ensemble and ensemble["comprehension"] < COMPREHENSION_FLAG_THRESHOLD)
     low_comp_subs = [
         s["subgroup_id"]
@@ -561,13 +697,7 @@ def _analyze_feed_variant(
         "variant": variant_meta,
         "ensemble": ensemble,
         "by_model": by_model,
-        "convergence": {
-            "score": convergence_score,
-            "js_distance_by_metric": js_by_metric,
-            "spread_pp": spreads,
-            "max_metric_spread_pp": max_spread,
-            "tier": tier,
-        },
+        "convergence": convergence_out,
         "nobody_gets_it": nobody_gets_it,
         "low_comprehension_subgroups": low_comp_subs,
         "confusions": _count_texts(confusions),
@@ -576,6 +706,12 @@ def _analyze_feed_variant(
         "takeaways": takeaways,
         "subgroups": subgroup_summaries,
     }
+
+
+def _repeats_field(manifest: dict[str, Any]) -> dict[str, int]:
+    """`repeats` at the top of an analysis, only for runs that repeated cells."""
+    n = int(manifest.get("repeats", 1) or 1)
+    return {"repeats": n} if n > 1 else {}
 
 
 def _provenance(manifest: dict[str, Any], records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -670,6 +806,7 @@ def analyze_feed_run(manifest: dict[str, Any], records: list[dict[str, Any]]) ->
             "size_label": population.get("size_label", ""),
         },
         "models": model_labels,
+        **_repeats_field(manifest),
         "execution": {
             "total_calls": len(records),
             "succeeded": ok_count,

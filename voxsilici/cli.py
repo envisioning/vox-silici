@@ -212,6 +212,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         timeout_s=args.timeout,
         allow_web=args.allow_web,
         quiet=args.quiet,
+        repeats=args.repeats,
     )
     analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
     if args.json:
@@ -268,6 +269,7 @@ def cmd_feed(args: argparse.Namespace) -> int:
         timeout_s=args.timeout,
         allow_web=args.allow_web,
         quiet=args.quiet,
+        repeats=args.repeats,
     )
     analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
     if args.json:
@@ -395,6 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_run.add_argument("-m", "--models", help="Override comma-separated models (e.g. codex,claude,agy:gemini-4-neon-medium)")
     sp_run.add_argument("-w", "--workers", type=int, default=4, help="Parallel CLI worker count")
     sp_run.add_argument("--retries", type=int, default=1, help="Retries per failed cell")
+    sp_run.add_argument("-n", "--repeats", type=int, help="Calls per cell (overrides the study's `repeats`); 3 or more measures the noise floor")
     sp_run.add_argument("--timeout", type=int, default=120, help="Per-call timeout in seconds")
     sp_run.add_argument("--allow-web", action="store_true", help="Allow web search in CLIs (default: strict closed-book)")
     sp_run.add_argument("--runs-dir", help="Custom runs output directory")
@@ -413,6 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp_feed.add_argument("-m", "--models", help="Override comma-separated models (e.g. claude,codex,agy)")
     sp_feed.add_argument("-w", "--workers", type=int, default=4, help="Parallel CLI worker count")
     sp_feed.add_argument("--retries", type=int, default=1, help="Retries per failed cell")
+    sp_feed.add_argument("-n", "--repeats", type=int, help="Calls per cell (overrides the study's `repeats`)")
     sp_feed.add_argument("--timeout", type=int, default=120, help="Per-call timeout in seconds")
     sp_feed.add_argument("--allow-web", action="store_true", help="Allow web search in CLIs (default: strict closed-book)")
     sp_feed.add_argument("--runs-dir", help="Custom runs output directory (default: runs/feed)")

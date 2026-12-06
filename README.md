@@ -53,6 +53,7 @@ vox ask congestion_pricing -q "Should major cities charge peak-hour tolls to fun
 vox run congestion_pricing
 
 vox run remote_work_benchmark                                  # a study with real survey actuals
+vox run congestion_pricing -m claude,codex,agy -n 3           # each model answers 3 times: averages plus a noise floor
 vox calibrate --actuals remote_work_benchmark.toml             # score each model and the ensemble
 vox export-dataset -o calibration_dataset.jsonl                # supervised rows for a calibration model
 ```
