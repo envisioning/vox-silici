@@ -86,7 +86,7 @@ security add-generic-password -s minimax-api-key -a "$USER" -w
 
 Add another Anthropic-compatible provider with one entry in `HTTP_PROVIDERS` in `voxsilici/adapters.py`.
 
-Pass `--allow-web` on `vox run` only when you want web-grounded forecasting. The mode is logged in `manifest.json` and shown in the report.
+Pass `--allow-web` on `vox run` only when you want web-grounded forecasting. The mode is logged in `manifest.json` and shown in the report. With it, `claude` gets only `WebSearch` and `WebFetch` (pre-approved, no other tools, no MCP servers), `codex` runs with `-c web_search="live"`, and `agy` and `gemini` use their built-in search.
 
 ## MCP server
 
