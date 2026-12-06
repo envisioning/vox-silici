@@ -2,6 +2,10 @@
 
 Public repository (MIT). It holds logic and example inputs only.
 
+## Factory
+
+This repo is an issue repo of the `envisioning` factory target: read the factory standard (`michellzappa/factory`, `standards/factory.md`) and the playbook `targets/envisioning.md` there before a factory run. Lane: mz. Gate: CI (`.github/workflows/test.yml`, Python 3.11 and 3.13); the mini has no Python 3.11, so there is no local gate. Milestones rank in `docs/MILESTONES.md` of `envisioning/envisioning.com`. Labels follow the factory standard §3.
+
 ## Invariants
 
 - **No results in this repo.** Runs, reports, hand-written findings, client logos and private studies live in a workspace folder (`$VOX_HOME`, `--home`, or the current directory). `runs/` is gitignored. Never commit a run, a report or numbers from a run, also not in docs or code strings.
