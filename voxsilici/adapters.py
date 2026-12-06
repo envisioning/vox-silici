@@ -330,8 +330,8 @@ def _run_codex(
             "-o",
             str(out_path),
         ]
-        if not allow_web:
-            cmd.extend(["-c", 'web_search="disabled"'])
+        # Closed-book turns the web tool off; --allow-web asks for live search, not the cached index.
+        cmd.extend(["-c", 'web_search="live"' if allow_web else 'web_search="disabled"'])
         if model:
             cmd.extend(["-m", model])
         cmd.append("-")
@@ -346,6 +346,10 @@ def _run_codex(
             raise RuntimeError(f"codex exited {proc.returncode}: {proc.stderr.strip()[:400]}")
         raw = out_path.read_text(encoding="utf-8") if out_path.exists() else proc.stdout
         return raw, proc.stderr
+
+
+# The only Claude Code tools a web-enabled run gets.
+WEB_TOOLS_CLAUDE = "WebSearch,WebFetch"
 
 
 def _run_claude(
@@ -368,7 +372,11 @@ def _run_claude(
         "--no-session-persistence",
         "--disable-slash-commands",
     ]
-    if not allow_web:
+    if allow_web:
+        # Web search and page fetch only, pre-approved (print mode refuses a tool that needs a prompt);
+        # no Bash, no file tools, no MCP servers.
+        cmd.extend(["--tools", WEB_TOOLS_CLAUDE, "--allowedTools", WEB_TOOLS_CLAUDE, "--strict-mcp-config"])
+    else:
         # Disable all built-in tools (WebSearch, WebFetch, Bash, etc.) & MCP servers for pure closed-book runs
         cmd.extend(["--tools", "", "--strict-mcp-config"])
     if model:
