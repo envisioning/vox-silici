@@ -561,6 +561,18 @@ def _http_envelope(data: dict[str, Any]) -> str:
     return json.dumps({"model": data.get("model"), "structured_output": payload, "usage": data.get("usage")})
 
 
+def _mock_repeat_jitter(meta: dict[str, Any], model_name: str, salt: str = "") -> float:
+    """A stable value in [-1, 1] per repeat, so repeated mock calls differ like real samples.
+
+    Zero when the call is not part of a repeated run, so single-call mock output is unchanged.
+    """
+    if "repeat" not in meta:
+        return 0.0
+    key = "|".join(str(meta.get(k, "")) for k in ("study_id", "subgroup_id", "framing_id", "variant_id", "repeat"))
+    digest = hashlib.sha256(f"{model_name}|{salt}|{key}".encode()).digest()
+    return (int.from_bytes(digest[:4], "big") / 0xFFFFFFFF) * 2.0 - 1.0
+
+
 def _run_mock(
     prompt: str,
     model: str | None,
@@ -599,7 +611,7 @@ def _run_mock(
     if any(t in tags for t in ("swing", "independent", "young_professional", "suburban")):
         model_bias *= 3.8
 
-    mu = max(-1.65, min(1.65, sentiment + model_bias))
+    mu = max(-1.65, min(1.65, sentiment + model_bias + 0.12 * _mock_repeat_jitter(meta, model_name)))
     is_polarized = any(t in tags for t in ("polarized", "mixed", "suburban", "independent"))
     sigma = 1.35 if is_polarized else 0.92
     raw_weights: dict[str, float] = {}
@@ -690,6 +702,8 @@ def _run_mock_feed(model: str | None, meta: dict[str, Any]) -> tuple[str, str]:
     def _clamp(v: float) -> float:
         return round(max(0.0, min(100.0, v)), 1)
 
+    hook += 3.0 * _mock_repeat_jitter(meta, model_name, "hook")
+    clarity += 3.0 * _mock_repeat_jitter(meta, model_name, "clarity")
     payload = {
         "stop_rate": _clamp(hook + model_bias),
         "comprehension": _clamp(clarity + model_bias),

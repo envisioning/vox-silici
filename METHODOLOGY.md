@@ -64,6 +64,14 @@ For the ensemble distribution $M$ of a subgroup:
   4. `consensus_oppose` — models agree, $\mu \le -0.40$.
   5. `consensus_neutral` — models agree, $-0.40 < \mu < +0.40$ without high polarization.
 
+### 3.4 Repeats and the Noise Floor
+One call per cell mixes two things: real disagreement between model families and plain sampling noise inside one model. `repeats = N` in a study (or `vox run -n N`) asks each model N times per cell.
+- **Per model:** the N distributions are averaged; `mean_score` and `net_support` come from the average. The cell keeps `repeat_scores` and `within` (the JS distance between the repeats and their score spread).
+- **Noise floor per segment:** the average `within` spread over the models that repeated.
+- **Split status:** `beyond_noise` when the cross-model score spread is more than twice the noise floor (`NOISE_SPLIT_FACTOR`), else `within_noise`. Treat a `within_noise` disagreement as unresolved, not as a model lean.
+- **Feed studies:** metrics are averaged per model; the noise floor is the average within-model spread per metric in percentage points.
+- `repeats = 1` produces the same analysis as before. Cost grows linearly with N; 3 is the useful minimum.
+
 ---
 
 ## 4. High-Leverage Ways to Make Simulations Even Better (Next Iterations)

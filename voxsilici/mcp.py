@@ -109,6 +109,8 @@ def tool_run_study(args: dict[str, Any]) -> Any:
         cmd += ["-p", str(args["population"])]
     if args.get("allow_web"):
         cmd.append("--allow-web")
+    if args.get("repeats"):
+        cmd += ["--repeats", str(int(args["repeats"]))]
 
     out = open(jobs / f"{job_id}.out.json", "w", encoding="utf-8")
     log = open(jobs / f"{job_id}.log", "w", encoding="utf-8")
@@ -232,6 +234,7 @@ TOOLS: dict[str, tuple[Callable[[dict[str, Any]], Any], str, dict[str, Any]]] = 
             "timeout": {"type": "integer", "description": "Per-call timeout in seconds (default 180)"},
             "retries": {"type": "integer", "minimum": 0, "maximum": 5},
             "allow_web": {"type": "boolean", "description": "Let CLIs search the web (default false: closed-book)"},
+            "repeats": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Calls per cell (default: the study's, usually 1). 3 or more measures each model's noise floor; cost grows with it."},
         },
     ),
     "run_status": (tool_run_status, "Check a run_study job: running (with progress), done (with run_id) or failed (with log).", {"job_id": _STR}),

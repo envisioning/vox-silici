@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -32,6 +32,18 @@ FEED_SCHEMA_VERSION = "voxpopuli.feed_result.v1"
 def _slugify(value: str) -> str:
     out = "".join(ch if ch.isalnum() or ch in ("-", "_") else "-" for ch in value.lower())
     return out.strip("-") or "study"
+
+
+def _repeat_suffix(repeats: int, repeat: int) -> str:
+    """Raw file suffix. Empty for single-call runs, so their file names stay as before."""
+    return f"__r{repeat}" if repeats > 1 else ""
+
+
+def _with_repeat(record: dict[str, Any], repeats: int, repeat: int) -> dict[str, Any]:
+    """Add the repeat index to a result record only when the run repeats cells."""
+    if repeats > 1:
+        record["repeat"] = repeat
+    return record
 
 
 def _invoke_with_retries(
@@ -94,6 +106,7 @@ def _execute_cell(
     retries: int,
     timeout_s: int,
     allow_web: bool,
+    repeat: int = 1,
 ) -> dict[str, Any]:
     prompt, prompt_sha = build_prompt(study, population, subgroup, framing, allow_web=allow_web)
     meta = {
@@ -102,15 +115,17 @@ def _execute_cell(
         "subgroup_tags": subgroup.tags,
         "framing_id": framing.id,
     }
+    if study.repeats > 1:
+        meta["repeat"] = repeat
 
     last_result, attempts = _invoke_with_retries(
         model_spec, prompt, retries, timeout_s, allow_web, meta, OPINION_CONTRACT
     )
-    raw_name = f"{framing.id}__{subgroup.id}__{_slugify(model_spec.label)}.txt"
+    raw_name = f"{framing.id}__{subgroup.id}__{_slugify(model_spec.label)}{_repeat_suffix(study.repeats, repeat)}.txt"
     raw_path = raw_dir / raw_name
     raw_path.write_text(last_result.raw_text or (last_result.error or ""), encoding="utf-8")
 
-    return {
+    return _with_repeat({
         "schema_version": SCHEMA_VERSION,
         "run_id": run_id,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -143,7 +158,7 @@ def _execute_cell(
         "error": last_result.error,
         "raw_file": f"raw/{raw_name}",
         "response": last_result.normalized,
-    }
+    }, study.repeats, repeat)
 
 
 def run_study(
@@ -156,11 +171,17 @@ def run_study(
     timeout_s: int = 120,
     allow_web: bool = False,
     quiet: bool = False,
+    repeats: int | None = None,
 ) -> Path:
-    """Execute the full (framing x subgroup x model) matrix and emit artifacts + report.html.
+    """Execute the full (framing x subgroup x model x repeat) matrix and emit artifacts + report.html.
 
-    A FeedStudy runs the (variant x subgroup x model) feed matrix instead (see run_feed_study).
+    A FeedStudy runs the (variant x subgroup x model x repeat) feed matrix instead (see run_feed_study).
+    `repeats` overrides the study's own `repeats` (calls per cell).
     """
+    if repeats is not None:
+        if repeats < 1:
+            raise ValueError("repeats must be >= 1")
+        study = replace(study, repeats=repeats)
     if isinstance(study, RateStudy):
         from voxsilici.rate import run_rate_study
 
@@ -190,17 +211,19 @@ def run_study(
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "prompt_version": PROMPT_VERSION,
         "allow_web": allow_web,
+        "repeats": study.repeats,
         "study": asdict(study),
         "population": asdict(population),
         "models": [asdict(ms) for ms in model_specs],
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    tasks: list[tuple[FramingVariant, Subgroup, ModelSpec]] = [
-        (framing, subgroup, mspec)
+    tasks: list[tuple[FramingVariant, Subgroup, ModelSpec, int]] = [
+        (framing, subgroup, mspec, rep)
         for framing in study.framings
         for subgroup in population.subgroups
         for mspec in model_specs
+        for rep in range(1, study.repeats + 1)
     ]
 
     if not quiet:
@@ -208,18 +231,18 @@ def run_study(
         print(
             f"[vox] Starting run {run_id} ({mode}): "
             f"{len(study.framings)} framing(s) x {len(population.subgroups)} subgroups "
-            f"x {len(model_specs)} models = {len(tasks)} calls",
+            f"x {len(model_specs)} models x {study.repeats} repeat(s) = {len(tasks)} calls",
             file=sys.stderr,
         )
 
     jobs = [
         (
-            lambda framing=framing, subgroup=subgroup, mspec=mspec: _execute_cell(
+            lambda framing=framing, subgroup=subgroup, mspec=mspec, rep=rep: _execute_cell(
                 run_id, study, population, weights, subgroup, framing, mspec,
-                raw_dir, retries, timeout_s, allow_web,
+                raw_dir, retries, timeout_s, allow_web, rep,
             )
         )
-        for framing, subgroup, mspec in tasks
+        for framing, subgroup, mspec, rep in tasks
     ]
     records = _run_matrix(jobs, max_workers, quiet, "framing_id")
 
@@ -232,6 +255,7 @@ def run_study(
             order_fr.get(r["framing_id"], 999),
             order_sub.get(r["subgroup_id"], 999),
             order_mod.get(r["model_label"], 999),
+            r.get("repeat", 1),
         )
     )
 
@@ -271,6 +295,7 @@ def _execute_feed_cell(
     retries: int,
     timeout_s: int,
     allow_web: bool,
+    repeat: int = 1,
 ) -> dict[str, Any]:
     prompt, prompt_sha = build_feed_prompt(study, population, subgroup, variant, allow_web=allow_web)
     meta = {
@@ -281,13 +306,15 @@ def _execute_feed_cell(
         "variant_id": variant.id,
         "variant_text": variant.text,
     }
+    if study.repeats > 1:
+        meta["repeat"] = repeat
     last_result, attempts = _invoke_with_retries(
         model_spec, prompt, retries, timeout_s, allow_web, meta, FEED_CONTRACT
     )
-    raw_name = f"{variant.id}__{subgroup.id}__{_slugify(model_spec.label)}.txt"
+    raw_name = f"{variant.id}__{subgroup.id}__{_slugify(model_spec.label)}{_repeat_suffix(study.repeats, repeat)}.txt"
     (raw_dir / raw_name).write_text(last_result.raw_text or (last_result.error or ""), encoding="utf-8")
 
-    return {
+    return _with_repeat({
         "schema_version": FEED_SCHEMA_VERSION,
         "kind": "feed",
         "run_id": run_id,
@@ -322,7 +349,7 @@ def _execute_feed_cell(
         "error": last_result.error,
         "raw_file": f"raw/{raw_name}",
         "response": last_result.normalized,
-    }
+    }, study.repeats, repeat)
 
 
 def run_feed_study(
@@ -353,6 +380,7 @@ def run_feed_study(
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "prompt_version": FEED_PROMPT_VERSION,
         "allow_web": allow_web,
+        "repeats": study.repeats,
         "study": asdict(study),
         "population": asdict(population),
         "models": [asdict(ms) for ms in model_specs],
@@ -360,28 +388,29 @@ def run_feed_study(
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     tasks = [
-        (variant, subgroup, mspec)
+        (variant, subgroup, mspec, rep)
         for variant in study.variants
         for subgroup in population.subgroups
         for mspec in model_specs
+        for rep in range(1, study.repeats + 1)
     ]
     if not quiet:
         mode = "web-enabled" if allow_web else "closed-book"
         print(
             f"[vox] Starting feed run {run_id} ({mode}, {study.network}): "
             f"{len(study.variants)} variant(s) x {len(population.subgroups)} subgroups "
-            f"x {len(model_specs)} models = {len(tasks)} calls",
+            f"x {len(model_specs)} models x {study.repeats} repeat(s) = {len(tasks)} calls",
             file=sys.stderr,
         )
 
     jobs = [
         (
-            lambda variant=variant, subgroup=subgroup, mspec=mspec: _execute_feed_cell(
+            lambda variant=variant, subgroup=subgroup, mspec=mspec, rep=rep: _execute_feed_cell(
                 run_id, study, population, weights, subgroup, variant, mspec,
-                raw_dir, retries, timeout_s, allow_web,
+                raw_dir, retries, timeout_s, allow_web, rep,
             )
         )
-        for variant, subgroup, mspec in tasks
+        for variant, subgroup, mspec, rep in tasks
     ]
     records = _run_matrix(jobs, max_workers, quiet, "variant_id")
 
@@ -393,6 +422,7 @@ def run_feed_study(
             order_var.get(r["variant_id"], 999),
             order_sub.get(r["subgroup_id"], 999),
             order_mod.get(r["model_label"], 999),
+            r.get("repeat", 1),
         )
     )
     with (run_dir / "results.jsonl").open("w", encoding="utf-8") as fh:

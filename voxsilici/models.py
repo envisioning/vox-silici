@@ -123,6 +123,7 @@ class Study:
     actuals: Actuals | None = None
     domain: str = "general"
     language: str = "en"
+    repeats: int = 1
 
 
 STUDY_KIND_OPINION = "opinion"
@@ -193,6 +194,7 @@ class FeedStudy:
     kind: str = STUDY_KIND_FEED
     population_inline: dict[str, Any] | None = None
     actuals: FeedActuals | None = None
+    repeats: int = 1
 
 
 def load_structured_file(path: Path) -> dict[str, Any]:
@@ -257,6 +259,17 @@ def parse_actuals(data: dict[str, Any] | None) -> Actuals | None:
     )
 
 
+def parse_repeats(value: Any, kind: str = "Study") -> int:
+    """Calls per cell (model x segment x framing, variant or item). Every study kind uses it."""
+    try:
+        repeats = int(value if value is not None else 1)
+    except (TypeError, ValueError):
+        raise ValueError(f"{kind} `repeats` must be an integer >= 1 (got {value!r})") from None
+    if repeats < 1:
+        raise ValueError(f"{kind} `repeats` must be >= 1")
+    return repeats
+
+
 def study_kind(data: dict[str, Any]) -> str:
     return str(data.get("kind", STUDY_KIND_OPINION)).strip().lower() or STUDY_KIND_OPINION
 
@@ -300,6 +313,7 @@ def study_from_data(data: dict[str, Any], default_id: str = "study") -> "Study |
         actuals=parse_actuals(data.get("actuals")),
         domain=str(data.get("domain", "general")),
         language=default_lang,
+        repeats=parse_repeats(data.get("repeats"), "Study"),
     )
 
 
@@ -466,6 +480,7 @@ def feed_study_from_data(data: dict[str, Any], default_id: str = "feed_study") -
         language=str(data.get("language", "en")).strip().lower() or "en",
         population_inline=population_inline,
         actuals=parse_feed_actuals(actuals_raw) if actuals_raw else None,
+        repeats=parse_repeats(data.get("repeats"), "Feed study"),
     )
 
 
@@ -612,9 +627,7 @@ def rate_study_from_data(data: dict[str, Any], default_id: str = "rate_study") -
     unknown = [x for x in plot if x not in axis_ids]
     if unknown:
         raise ValueError(f"Rate study `plot` names unknown axes: {unknown}")
-    repeats = int(data.get("repeats", 1))
-    if repeats < 1:
-        raise ValueError("Rate study `repeats` must be >= 1")
+    repeats = parse_repeats(data.get("repeats"), "Rate study")
 
     sid = str(data.get("id", default_id))
     return RateStudy(
