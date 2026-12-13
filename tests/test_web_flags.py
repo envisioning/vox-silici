@@ -14,7 +14,7 @@ def _capture(run_fn, allow_web):
         seen["cmd"] = cmd
         return subprocess.CompletedProcess(cmd, 0, stdout="{}", stderr="")
 
-    with mock.patch("voxsilici.adapters.find_binary", return_value="/bin/tool"), mock.patch("subprocess.run", fake_run):
+    with mock.patch("voxsilici.adapters.find_binary", return_value="/bin/tool"), mock.patch("voxsilici.adapters._run_group", fake_run):
         run_fn("prompt", None, 30, allow_web=allow_web)
     return seen["cmd"]
 
