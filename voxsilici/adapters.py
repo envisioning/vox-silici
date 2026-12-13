@@ -14,6 +14,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -167,6 +168,40 @@ class ModelSpec:
     model: str | None
     label: str
 
+
+
+def _run_group(
+    cmd: list[str],
+    *,
+    input: str | None = None,
+    timeout: float,
+) -> subprocess.CompletedProcess[str]:
+    """Run a model CLI in its own process group and kill the whole group at the timeout.
+
+    `subprocess.run` kills only the direct child at the timeout. A child of the CLI keeps
+    the output pipes open, so the call then waits for the pipes and never returns.
+    """
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE if input is not None else None,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=os.name != "nt",
+    )
+    try:
+        stdout, stderr = proc.communicate(input, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            proc.kill()
+        else:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 def find_binary(name: str) -> str | None:
     """Locate a CLI binary on PATH or common user install locations (~/.local/bin, Homebrew)."""
@@ -335,11 +370,9 @@ def _run_codex(
         if model:
             cmd.extend(["-m", model])
         cmd.append("-")
-        proc = subprocess.run(
+        proc = _run_group(
             cmd,
             input=prompt,
-            capture_output=True,
-            text=True,
             timeout=timeout_s,
         )
         if proc.returncode != 0:
@@ -381,11 +414,9 @@ def _run_claude(
         cmd.extend(["--tools", "", "--strict-mcp-config"])
     if model:
         cmd.extend(["--model", model])
-    proc = subprocess.run(
+    proc = _run_group(
         cmd,
         input=prompt,
-        capture_output=True,
-        text=True,
         timeout=timeout_s,
     )
     if proc.returncode != 0:
@@ -420,10 +451,8 @@ def _run_agy(
         ]
         if model:
             cmd.extend(["--model", model])
-        proc = subprocess.run(
+        proc = _run_group(
             cmd,
-            capture_output=True,
-            text=True,
             timeout=timeout_s + 10,
         )
         if proc.returncode != 0:
@@ -443,11 +472,9 @@ def _run_gemini(
     cmd = [binary, "-p", "", "--output-format", "json"]
     if model:
         cmd.extend(["-m", model])
-    proc = subprocess.run(
+    proc = _run_group(
         cmd,
         input=prompt,
-        capture_output=True,
-        text=True,
         timeout=timeout_s,
     )
     if proc.returncode != 0:
@@ -462,11 +489,9 @@ def _run_llm(prompt: str, model: str | None, timeout_s: int) -> tuple[str, str]:
     cmd = [binary]
     if model:
         cmd.extend(["-m", model])
-    proc = subprocess.run(
+    proc = _run_group(
         cmd,
         input=prompt,
-        capture_output=True,
-        text=True,
         timeout=timeout_s,
     )
     if proc.returncode != 0:
