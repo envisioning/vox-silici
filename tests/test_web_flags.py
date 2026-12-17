@@ -35,6 +35,9 @@ class WebFlagsTest(unittest.TestCase):
         self.assertIn('web_search="disabled"', _capture(adapters._run_codex, False))
         self.assertIn('web_search="live"', _capture(adapters._run_codex, True))
 
+    def test_codex_never_asks_for_approval(self):
+        self.assertIn('approval_policy="never"', _capture(adapters._run_codex, False))
+
 
 if __name__ == "__main__":
     unittest.main()
