@@ -367,6 +367,9 @@ def _run_codex(
         ]
         # Closed-book turns the web tool off; --allow-web asks for live search, not the cached index.
         cmd.extend(["-c", 'web_search="live"' if allow_web else 'web_search="disabled"'])
+        # A rating needs no command. With the user's default `on-request`, a model that tries one
+        # makes `codex exec` reject the approval and exit 1, so the call fails at random.
+        cmd.extend(["-c", 'approval_policy="never"'])
         if model:
             cmd.extend(["-m", model])
         cmd.append("-")
