@@ -1,8 +1,8 @@
 """Pluggable model adapters.
 
 Subscription CLIs (codex, claude, agy, gemini, llm) run as local subprocesses, so a
-study spends the plans you already pay for. HTTP providers (minimax, anthropic) call
-an Anthropic-compatible Messages API with an API key. mock is a deterministic
+study spends the plans you already pay for. HTTP providers call Messages or
+Chat Completions endpoints. mock is a deterministic
 offline simulator.
 """
 
@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,10 +43,30 @@ EXTRA_BIN_DIRS = (
 )
 
 
-# Anthropic-compatible Messages API providers. One entry per provider; the key comes from
+# HTTP providers. One entry per provider; the key comes from
 # the env var, else (macOS) the login Keychain generic-password item named in `keychain`.
 # The key is never written to run artifacts or logs.
 HTTP_PROVIDERS: dict[str, dict[str, str | None]] = {
+    "openrouter": {
+        "family": "chat", "base_url": "https://openrouter.ai/api/v1",
+        "default_model": None, "key_env": "OPENROUTER_API_KEY",
+    },
+    "deftrouter": {
+        "family": "chat", "base_url": "https://api.deftrouter.com/v1",
+        "default_model": "gpt-6.3-astra", "key_env": "DEFTROUTER_API_KEY",
+    },
+    "ollama": {
+        "family": "chat", "base_url": "http://127.0.0.1:11434/v1",
+        "default_model": None, "key_env": None,
+    },
+    "vllm": {
+        "family": "chat", "base_url": "http://127.0.0.1:8000/v1",
+        "default_model": None, "key_env": None,
+    },
+    "openai-compat": {
+        "family": "chat", "base_url": None, "base_url_env": "VOX_OPENAI_BASE_URL",
+        "default_model": None, "key_env": "VOX_OPENAI_API_KEY",
+    },
     "minimax": {
         "base_url": "https://api.minimax.io/anthropic",
         "base_url_env": "MINIMAX_BASE_URL",
@@ -322,6 +343,18 @@ def doctor_report() -> list[dict[str, Any]]:
             }
         )
     for provider, cfg in HTTP_PROVIDERS.items():
+        if cfg.get("family") == "chat":
+            base = _chat_base(provider)
+            key_env = cfg.get("key_env")
+            rows.append({
+                "provider": provider,
+                "available": bool(base and (not key_env or _http_api_key(provider))),
+                "path": base or "set VOX_OPENAI_BASE_URL",
+                "version": "Chat Completions",
+                "notes": ("key: $" + key_env if key_env else "local, no key")
+                         + ("; specify :model" if not cfg["default_model"] else ""),
+            })
+            continue
         has_key = _http_api_key(provider) is not None
         rows.append(
             {
@@ -504,12 +537,16 @@ def _run_llm(prompt: str, model: str | None, timeout_s: int) -> tuple[str, str]:
 
 def _http_base_url(provider: str) -> str:
     cfg = HTTP_PROVIDERS[provider]
+    if cfg.get("family") == "chat":
+        return _chat_base(provider)
     env = cfg.get("base_url_env")
     return (os.environ.get(env) if env else None) or str(cfg["base_url"])
 
 
 def _http_api_key(provider: str) -> str | None:
     cfg = HTTP_PROVIDERS[provider]
+    if not cfg.get("key_env"):
+        return None
     key = os.environ.get(str(cfg["key_env"]))
     if key:
         return key.strip()
@@ -526,6 +563,103 @@ def _http_api_key(provider: str) -> str | None:
         except Exception:
             return None
     return None
+
+
+def _chat_base(provider: str) -> str:
+    cfg = HTTP_PROVIDERS[provider]
+    url = os.environ.get(cfg.get("base_url_env") or "") or cfg["base_url"] or ""
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+        if (not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment
+                or not (parsed.scheme == "https" or (local and parsed.scheme == "http"))):
+            return ""
+        # Validate the port before opening a connection.
+        _ = parsed.port
+    except ValueError:
+        return ""
+    return url.rstrip("/")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _chat_open(req, timeout_s):
+    return urllib.request.build_opener(_NoRedirect()).open(req, timeout=timeout_s)
+
+
+def _run_chat(
+    provider: str, prompt: str, model: str | None, timeout_s: int, schema: dict[str, Any],
+) -> tuple[str, str]:
+    """Request structured data without tools. Schema fallback requires an explicit rejection."""
+    cfg = HTTP_PROVIDERS[provider]
+    base = _chat_base(provider)
+    model = model or cfg["default_model"]
+    if not base or not model:
+        raise ValueError(f"{provider}: configure a valid base URL and specify provider:model")
+    key = _http_api_key(provider)
+    if cfg.get("key_env") and not key:
+        raise PermissionError(f"{provider}: set ${cfg['key_env']}")
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    mode = os.environ.get("VOX_CHAT_FORMAT", "auto")
+    if mode not in {"auto", "json_schema", "prompt"}:
+        raise ValueError("VOX_CHAT_FORMAT must be auto, json_schema or prompt")
+    structured = mode != "prompt"
+    attempts = 0
+    waits = iter(HTTP_BACKOFF_S)
+    while True:
+        attempts += 1
+        messages = [{"role": "user", "content": prompt}]
+        body = {"model": model, "messages": messages, "stream": False, "max_tokens": HTTP_MAX_TOKENS}
+        if structured:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "respond", "schema": schema, "strict": True},
+            }
+        else:
+            messages.insert(0, {"role": "system", "content":
+                "Return one JSON object matching this schema:\n" + json.dumps(schema)})
+        req = urllib.request.Request(base + "/chat/completions", json.dumps(body).encode(), headers)
+        try:
+            with _chat_open(req, timeout_s) as response:
+                data = json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code in HTTP_RETRY_STATUS:
+                wait = next(waits, None)
+                if wait is not None:
+                    time.sleep(wait)
+                    continue
+            if structured and mode == "auto" and exc.code in {400, 422}:
+                try:
+                    error = json.loads(exc.read(4096)).get("error", {})
+                except (ValueError, AttributeError):
+                    error = {}
+                if (isinstance(error, dict) and error.get("param") == "response_format"
+                        and error.get("code") in ("unsupported_value", "unsupported_parameter")):
+                    structured = False
+                    continue
+            raise RuntimeError(f"{provider} HTTP {exc.code}") from None
+        except (OSError, ValueError):
+            raise RuntimeError(f"{provider}: chat request failed") from None
+        try:
+            text = data["choices"][0]["message"]["content"]
+            if not isinstance(text, str) or (key and key in text):
+                raise ValueError
+            payload = extract_json_object(text)
+            if key and key in json.dumps(payload, ensure_ascii=False):
+                raise ValueError
+            resolved = data.get("model") or model
+            if not isinstance(resolved, str) or (key and key in resolved):
+                raise ValueError
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+            raise ValueError(f"{provider}: invalid chat response") from None
+        path = "json_schema" if structured else "prompt"
+        envelope = {"model": resolved, "structured_output": payload, "format": path}
+        return json.dumps(envelope), f"attempts={attempts} format={path}"
 
 
 def _run_http(
@@ -800,6 +934,8 @@ def invoke_model(
             raw_text, stderr = _run_gemini(prompt, spec.model, timeout_s, allow_web=allow_web)
         elif spec.provider == "llm":
             raw_text, stderr = _run_llm(prompt, spec.model, timeout_s)
+        elif HTTP_PROVIDERS.get(spec.provider, {}).get("family") == "chat":
+            raw_text, stderr = _run_chat(spec.provider, prompt, spec.model, timeout_s, schema)
         elif spec.provider in HTTP_PROVIDERS:
             raw_text, stderr = _run_http(spec.provider, prompt, spec.model, timeout_s, schema=schema)
         elif spec.provider == "mock":

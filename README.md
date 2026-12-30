@@ -71,6 +71,7 @@ Several subscriptions in one panel is the point: every model family has its own 
 | `llm` / `llm:<model>` | Simon Willison's `llm` CLI | Any API or local open-weight model through its plugins |
 | `minimax` / `minimax:<model>` | MiniMax Anthropic-compatible API (default `MiniMax-M4`) | No tools besides a forced `respond` call that carries the JSON schema |
 | `anthropic` / `anthropic:<model>` | Anthropic API, pay per token | Same as `minimax` |
+| [Chat Completions](#chat-completions-panels) | Local or hosted HTTP | No tools, schema or prompt JSON |
 | `mock:<name>` | Built-in deterministic simulator | Offline tests, zero tokens |
 
 API keys for the HTTP providers come from an environment variable, or on macOS from a login Keychain item. Vox Silici never writes the key to a run.
@@ -87,6 +88,32 @@ security add-generic-password -s minimax-api-key -a "$USER" -w
 Add another Anthropic-compatible provider with one entry in `HTTP_PROVIDERS` in `voxsilici/adapters.py`.
 
 Pass `--allow-web` on `vox run` only when you want web-grounded forecasting. The mode is logged in `manifest.json` and shown in the report. With it, `claude` gets only `WebSearch` and `WebFetch` (pre-approved, no other tools, no MCP servers), `codex` runs with `-c web_search="live"`, and `agy` and `gemini` use their built-in search.
+
+### Chat Completions panels
+
+Use `-m` with a comma-separated panel, for example
+`-m ollama:your-installed-model,vllm:your-served-model`. Replace both model
+names with the IDs served on your machine. Local presets send no credentials.
+For a protected vLLM server use the custom row below.
+
+| Spec | Chat API base | Key variable |
+| --- | --- | --- |
+| `ollama:<model>` | `http://127.0.0.1:11434/v1` | none |
+| `vllm:<model>` | `http://127.0.0.1:8000/v1` | none |
+| `openrouter:<author/model>` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `deftrouter:gpt-6.3-astra` | `https://api.deftrouter.com/v1` | `DEFTROUTER_API_KEY` |
+| `openai-compat:<model>` | `VOX_OPENAI_BASE_URL` including the version prefix | `VOX_OPENAI_API_KEY` |
+
+`vox doctor` checks configuration without sending a study or verifying model access.
+Base URLs are recorded for reproducibility. Keep secrets out of them.
+Only choose a trusted service. Hosted calls transmit the study prompt and may cost money.
+The adapter sends no tools. Disable server-side retrieval separately if necessary.
+
+`VOX_CHAT_FORMAT=auto` starts with JSON Schema. An explicit unsupported
+`response_format` error permits one switch to prompt-based JSON extraction.
+Choose `prompt` for servers known to lack schema support or `json_schema` to
+disable that switch. The raw envelope records the selected format and the
+model returned by the server. The same validator checks both paths.
 
 ## MCP server
 
